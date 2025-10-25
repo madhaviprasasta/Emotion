@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emotion Detection</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <style>
+        * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+    color: #333;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    background-color: rgba(255, 255, 255, 0.95);
+    border-radius: 20px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+}
+
+header {
+    background: linear-gradient(to right, #4a00e0, #8e2de2);
+    color: white;
+    padding: 40px 20px;
+    text-align: center;
+    position: relative;
+}
+
+h1 {
+    font-size: 2.8rem;
+    margin-bottom: 10px;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.tagline {
+    font-size: 1.2rem;
+    opacity: 0.9;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.emoji-header {
+    font-size: 3rem;
+    margin: 15px 0;
+}
+
+.main-content {
+    padding: 30px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+}
+
+@media (max-width: 768px) {
+    .main-content {
+        grid-template-columns: 1fr;
+    }
+}
+
+.input-section {
+    background: #f8f9fa;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+}
+
+.input-section h2 {
+    color: #4a00e0;
+    margin-bottom: 20px;
+    font-size: 1.6rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+textarea {
+    width: 100%;
+    height: 180px;
+    padding: 15px;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 1rem;
+    resize: vertical;
+    transition: all 0.3s ease;
+    margin-bottom: 15px;
+}
+
+textarea:focus {
+    outline: none;
+    border-color: #4a00e0;
+    box-shadow: 0 0 0 3px rgba(74, 0, 224, 0.1);
+}
+
+.button-container {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+button {
+    background: linear-gradient(to right, #4a00e0, #8e2de2);
+    color: white;
+    border: none;
+    padding: 14px 35px;
+    font-size: 1.1rem;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(74, 0, 224, 0.3);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(74, 0, 224, 0.4);
+}
+
+button:active {
+    transform: translateY(0);
+}
+
+button:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.sample-texts {
+    margin-top: 25px;
+}
+
+.sample-texts h3 {
+    color: #4a00e0;
+    margin-bottom: 10px;
+    font-size: 1.1rem;
+}
+
+.samples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.sample {
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.sample:hover {
+    background: #4a00e0;
+    color: white;
+    transform: translateY(-2px);
+}
+
+.result-section {
+    background: #f8f9fa;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+}
+
+.result-section h2 {
+    color: #4a00e0;
+    margin-bottom: 20px;
+    font-size: 1.6rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.emotion-display {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.emotion-item {
+    background: white;
+    border-radius: 10px;
+    padding: 15px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+}
+
+.emotion-item:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.emotion-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.emotion-name {
+    font-weight: bold;
+    font-size: 1.1rem;
+    color: #4a00e0;
+}
+
+.emotion-value {
+    font-weight: bold;
+    color: #333;
+}
+
+.emotion-bar {
+    height: 10px;
+    background-color: #e0e0e0;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.emotion-fill {
+    height: 100%;
+    background: linear-gradient(to right, #4a00e0, #8e2de2);
+    border-radius: 5px;
+    width: 0;
+    transition: width 1s ease;
+}
+
+.dominant-emotion {
+    margin-top: 25px;
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+
+.dominant-emotion h3 {
+    color: #4a00e0;
+    margin-bottom: 15px;
+    font-size: 1.2rem;
+}
+
+.dominant-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(to right, #4a00e0, #8e2de2);
+    color: white;
+    padding: 15px 20px;
+    border-radius: 10px;
+}
+
+.dominant-name {
+    font-size: 1.3rem;
+    font-weight: bold;
+}
+
+.dominant-value {
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+.placeholder {
+    text-align: center;
+    padding: 40px 20px;
+    color: #777;
+}
+
+.placeholder i {
+    font-size: 4rem;
+    margin-bottom: 15px;
+    color: #4a00e0;
+}
+
+.instructions {
+    background-color: #f8f9fa;
+    border-left: 4px solid #4a00e0;
+    padding: 25px;
+    margin: 0 30px 30px;
+    border-radius: 0 10px 10px 0;
+}
+
+.instructions h3 {
+    color: #4a00e0;
+    margin-bottom: 15px;
+    font-size: 1.3rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.instructions ul {
+    padding-left: 20px;
+}
+
+.instructions li {
+    margin-bottom: 10px;
+    line-height: 1.5;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #777;
+    font-size: 0.9rem;
+    border-top: 1px solid #e0e0e0;
+}
+    </style>
+    <div class="container">
+        <header>
+            <h1>Emotion Detection</h1>
+            <p class="tagline">Discover the emotional tone of your text</p>
+            <div class="emoji-header">
+                😊 😢 😠 😨 😐 😲
+            </div>
+        </header>
+        
+        <div class="main-content">
+            <div class="input-section">
+                <h2><i class="fas fa-keyboard"></i> Enter Your Text</h2>
+                <form method="POST" id="emotionForm">
+                    <textarea name="text" id="textInput" placeholder="Type or paste your text here to analyze its emotional content...">{{ request.form.text if request.form.text }}</textarea>
+                    <div class="button-container">
+                        <button type="submit" id="analyzeBtn">
+                            <i class="fas fa-brain"></i> Analyze Emotions
+                        </button>
+                    </div>
+                </form>
+                
+                <div class="sample-texts">
+                    <h3>Try these examples:</h3>
+                    <div class="samples">
+                        <div class="sample" data-text="I'm so happy today! Everything is going perfectly well.">Happy Example</div>
+                        <div class="sample" data-text="I feel terrible about what happened. This is so disappointing.">Sad Example</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="result-section">
+                <h2><i class="fas fa-chart-bar"></i> Detected Emotions</h2>
+                
+                {% if result %}
+                <div class="emotion-display" id="emotionDisplay">
+                    <div class="emotion-item">
+                        <div class="emotion-header">
+                            <span class="emotion-name">{{ result }}</span>
+                        </div>
+                        <div class="emotion-bar">
+                            <div class="emotion-fill" data-value="{{ value }}"></div>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="placeholder">
+                    <i class="fas fa-smile"></i>
+                    <p>Enter text and click "Analyze Emotions" to see results</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h3><i class="fas fa-info-circle"></i> How It Works</h3>
+            <ul>
+                <li>Type or paste any text into the input box</li>
+                <li>Click "Analyze Emotions" to detect the emotional content</li>
+                <li>Our AI model analyzes and displays the emotional tone of your text</li>
+                <li>Results show the intensity of different emotions detected</li>
+            </ul>
+        </div>
+        
+        <footer>
+            <p>Emotion Detection Project &copy; 2023 | Powered by Flask & AI</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Sample text buttons
+            const samples = document.querySelectorAll('.sample');
+            const textInput = document.getElementById('textInput');
+            
+            samples.forEach(sample => {
+                sample.addEventListener('click', function() {
+                    textInput.value = this.getAttribute('data-text');
+                });
+            });
+            
+            // Animate emotion bars if results are present
+            const emotionFills = document.querySelectorAll('.emotion-fill');
+            emotionFills.forEach(fill => {
+                const value = parseFloat(fill.getAttribute('data-value'));
+                setTimeout(() => {
+                    fill.style.width = `${value * 100}%`;
+                }, 300);
+            });
+            
+            // Form submission with loading state
+            const form = document.getElementById('emotionForm');
+            const button = document.getElementById('analyzeBtn');
+            
+            form.addEventListener('submit', function() {
+                if (textInput.value.trim() === '') {
+                    alert('Please enter some text to analyze.');
+                    return false;
+                }
+                
+                button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
+                button.disabled = true;
+                
+                // Re-enable button after 3 seconds in case of error
+                setTimeout(() => {
+                    button.innerHTML = '<i class="fas fa-brain"></i> Analyze Emotions';
+                    button.disabled = false;
+                }, 3000);
+            });
+        });
+    </script>
+</body>
+</html>
